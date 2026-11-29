@@ -7,9 +7,8 @@ from scipy.integrate import trapezoid
 GALAXY_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\templates")
 LBG_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LBG_templates\LBG_templates")
 FILTER_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\CFHT_megacam_filters_Cooke2013")
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\take_2")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\updated_plots")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
 
 Z_STEP = 0.1
 Z_MARKER_INTERVAL = 0.5
@@ -213,18 +212,20 @@ def calculate_magnitudes(wavelength, flux, filters):
     return magnitudes
 
 
-
 def calculate_colours(magnitudes):
     colours = {
         "u-g": magnitudes["u"] - magnitudes["g"],
+        "u-r": magnitudes["u"] - magnitudes["r"],
+        "u-i": magnitudes["u"] - magnitudes["i"],
+        "u-z": magnitudes["u"] - magnitudes["z"],
         "g-r": magnitudes["g"] - magnitudes["r"],
         "g-i": magnitudes["g"] - magnitudes["i"],
-        "u-r": magnitudes["u"] - magnitudes["r"],
+        "g-z": magnitudes["g"] - magnitudes["z"],
         "r-i": magnitudes["r"] - magnitudes["i"],
         "r-z": magnitudes["r"] - magnitudes["z"],
-        "i-z": magnitudes["i"] - magnitudes["z"]}
+        "i-z": magnitudes["i"] - magnitudes["z"]
+    }
     return colours
-
 
 
 def extend_spectrum(wavelength, flux, extend_to=EXTEND_TO, wavelength_step=WAVELENGTH_STEP, noise_window=NOISE_WINDOW, rng=None):
@@ -274,7 +275,7 @@ def extend_lbg_spectra(spectra):
 
 def calculate_evolution_tracks(spectra, filters, redshifts, is_lbg=False):
     """Calculate colours for every spectrum at each redshift."""
-    colour_names = ["u-g", "g-r", "g-i", "u-r", "r-i", "r-z", "i-z"]
+    colour_names = ["u-g", "u-r", "u-i", "u-z", "g-r", "g-i", "g-z", "r-i", "r-z", "i-z"]    
     tracks = {}
 
     for name, spectrum in spectra.items():
@@ -317,8 +318,8 @@ def plot_tracks(ax, tracks, x_colour, y_colour, colour_map, linestyle="-"):
         x = plot_values_for_display(track[x_colour])
         y = plot_values_for_display(track[y_colour])
         marker_indices = marker_indices_for_redshift(redshift)
-        ax.plot(x,y,color=colour_map[name],label=name.replace("_", " "), marker="o",
-            markevery=marker_indices, markersize=3)
+        ax.plot(x, y,color=colour_map[name],label=name.replace("_", " "),linestyle=linestyle,marker="o",
+        markevery=marker_indices,markersize=3)
 
 
 def make_template_colours(galaxy_tracks, lbg_tracks):
@@ -374,6 +375,41 @@ def plot_selection_family(selection_name, selection, galaxy_tracks, lbg_tracks):
     output_file = OUTPUT_DIR / f"{selection_name}_colour_colour.png"
     fig.savefig(output_file, bbox_inches="tight")
     plt.show()
+
+
+
+def plot_all_colour_combinations(galaxy_tracks, lbg_tracks):
+    colour_names = ["u-g", "u-r", "u-i", "u-z","g-r", "g-i", "g-z","r-i", "r-z","i-z"]
+    galaxy_colours, lbg_colours = make_template_colours(galaxy_tracks, lbg_tracks)
+    combinations = [
+        (colour_names[i], colour_names[j])
+        for i in range(len(colour_names))
+        for j in range(i + 1, len(colour_names))]
+
+    plots_per_page = 9
+    for page_start in range(0, len(combinations), plots_per_page):
+        page_combinations = combinations[page_start:page_start + plots_per_page]
+        fig, axes = plt.subplots(3, 3,figsize=(15, 14))
+        axes = axes.flatten()
+        for ax, (x_colour, y_colour) in zip(axes, page_combinations):
+            plot_tracks(ax,galaxy_tracks,x_colour,y_colour,galaxy_colours)
+            plot_tracks(ax,lbg_tracks,x_colour,y_colour,lbg_colours,linestyle="--")
+            ax.set_xlabel(x_colour)
+            ax.set_ylabel(y_colour)
+            ax.set_xlim(COLOUR_MIN, COLOUR_MAX)
+            ax.set_ylim(COLOUR_MIN, COLOUR_MAX)
+            ax.set_title(f"{y_colour} vs. {x_colour}")
+            ax.set_aspect("equal", adjustable="box")
+            ax.legend(loc="best",fontsize="xx-small",ncol=2)
+
+        for ax in axes[len(page_combinations):]:
+            ax.set_visible(False)
+
+        fig.suptitle(f"All CFHTLS colour-colour combinations", fontsize=15)
+        fig.tight_layout()
+        output_file = OUTPUT_DIR / (f"all_colour_combinations_page_{page_start // plots_per_page + 1}.png")
+        fig.savefig(output_file,dpi=200,bbox_inches="tight")
+        plt.show()
 
 
 def prepare_evolution_plot_values(values, limit=EVOLUTION_COLOUR_LIMIT):
@@ -450,6 +486,7 @@ def main():
         plot_selection_family(selection_name,selection,galaxy_tracks,lbg_tracks)
     plot_colour_evolution(galaxy_tracks,lbg_tracks,filename="all_colour_evolution.png")
     plot_selection_colour_evolution(galaxy_tracks,lbg_tracks)
+    plot_all_colour_combinations(galaxy_tracks, lbg_tracks)
 
 
 main()
