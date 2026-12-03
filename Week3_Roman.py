@@ -5,14 +5,23 @@ from scipy.integrate import trapezoid
 from astropy import units as u
 from astroquery.svo_fps import SvoFps
 from itertools import combinations
+from astropy.io import fits
+import pandas as pd
 
 
 GALAXY_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\templates")
 LBG_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LBG_templates\LBG_templates")
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Roman_Larson_plots")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Roman_Larson_LRD_plots")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 LARSON_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Larson_templates_processed")
 USE_LARSON_TEMPLATES = True
+
+LRD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\DJA_LRDs")
+USE_LRD_TEMPLATES = True
+
+LRD_REDSHIFT_CSV = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\lrd_candidates_251112.csv")
+
+USE_LRD_TEMPLATES = True
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
@@ -40,6 +49,7 @@ ROMAN_FILTERS = [
     "Roman/WFI.F213"]
 
 
+
 ROMAN_FILTER_NAMES = ["F062","F087","F106","F129","F158","F184","F213"]
 ROMAN_COLOUR_NAMES = []
 ROMAN_SELECTION_PANELS = []
@@ -53,10 +63,8 @@ for i in range(len(ROMAN_FILTER_NAMES) - 2):
             ROMAN_SELECTION_PANELS.append((x_colour, y_colour, panel_title))
 
 
-ROMAN_COLOUR_PAIRS = [
-    f"{filter1}-{filter2}"
-    for filter1, filter2 in combinations(ROMAN_FILTER_NAMES, 2)
-]
+ROMAN_COLOUR_PAIRS = [f"{filter1}-{filter2}"
+    for filter1, filter2 in combinations(ROMAN_FILTER_NAMES, 2)]
 
 ROMAN_Z_MAX = 15.0
 ROMAN_Z_STEP = 0.1
@@ -65,7 +73,7 @@ ROMAN_TEMPLATE_MAX = 30000.0
 ROMAN_TEMPLATE_STEP = 5.0
 ROMAN_EXTRAPOLATION_FIT_WIDTH = 2500.0
 ROMAN_COLOUR_MIN = -1.0
-ROMAN_COLOUR_MAX = 8.0
+ROMAN_COLOUR_MAX = 50
 ROMAN_COLOUR_DISPLAY_MAX = 12.0
 
 
@@ -81,8 +89,7 @@ ROMAN_REDSHIFT_BINS = [
     ("z=3-6", 3.0, 6.0),
     ("z=6-9", 6.0, 9.0),
     ("z=9-12", 9.0, 12.0),
-    ("z=12-15", 12.0, 15.0),
-]
+    ("z=12-15", 12.0, 15.0)]
 
 
 def load_dat_file(filename):
@@ -109,6 +116,58 @@ def load_roman_filters():
         throughput = np.asarray(data["Transmission"], dtype=float)
         filters[filter_name] = {"wavelength": wavelength, "throughput": throughput}
     return filters
+
+
+def load_lrd_fits(filename, original_redshift):
+    """FITS SPEC1D table."""
+    with fits.open(filename) as hdul:
+        data = hdul["SPEC1D"].data
+        wavelength = np.asarray(data["wave"], dtype=float)
+        flux = np.asarray(data["flux"], dtype=float)
+
+    wavelength = wavelength * 1E4
+    wavelength = wavelength / (1.0 + original_redshift)
+    valid = (np.isfinite(wavelength) & np.isfinite(flux) & (wavelength > 0))
+    wavelength = wavelength[valid]
+    flux = flux[valid]
+    sort_indices = np.argsort(wavelength)
+    wavelength = wavelength[sort_indices]
+    flux = flux[sort_indices]
+    return wavelength, flux
+
+
+
+def load_lrd_templates(directory, redshift_csv):
+    directory = Path(directory)
+    df = pd.read_csv(redshift_csv)
+    df["match_file"] = (df["file"].astype(str).str.strip().str.replace("\\", "/", regex=False).str.split("/").str[-1].str.lower())
+    redshift_lookup = dict(zip(df["match_file"], df["z"]))
+
+    fits_files = sorted(directory.glob("*.fits"))
+    spectra = {}
+    unmatched_files = []
+
+    for fits_file in fits_files:
+        fits_name = fits_file.name.strip().lower()
+        if fits_name not in redshift_lookup:
+            unmatched_files.append(fits_file.name)
+            continue
+
+        original_redshift = redshift_lookup[fits_name]
+
+        wavelength, flux = load_lrd_fits(fits_file,original_redshift)
+        wavelength, flux = extend_spectrum_roman(wavelength,flux)
+        template_name = f"LRD_{fits_file.stem}"
+        spectra[template_name] = {"wavelength": wavelength, "flux": flux}
+
+    return spectra
+
+
+def calculate_lrd_roman_tracks(filters, redshifts):
+    lrd_spectra = load_lrd_templates(LRD_TEMPLATE_DIR, LRD_REDSHIFT_CSV)
+    lrd_tracks = calculate_roman_evolution_tracks(lrd_spectra,filters,redshifts,is_lbg=False)
+    return lrd_tracks
+
 
 
 def normalise_spectrum(wavelength, flux, spectrum_name="spectrum"):
@@ -159,14 +218,8 @@ def madau1995_effective_optical_depth(wavelength, redshift):
     tau = np.zeros_like(wavelength, dtype=float)
 
     for _name, line_wavelength, coefficient in MADAU_1995_LYMAN_SERIES:
-        affected = (
-            (observed_wavelength > line_wavelength)
-            & (observed_wavelength < line_wavelength * source_scale)
-        )
-        tau[affected] += (
-            coefficient
-            * (observed_wavelength[affected] / line_wavelength) ** 3.46
-        )
+        affected = ((observed_wavelength > line_wavelength) & (observed_wavelength < line_wavelength * source_scale))
+        tau[affected] += (coefficient * (observed_wavelength[affected] / line_wavelength) ** 3.46)
     return tau
 
 
@@ -277,22 +330,10 @@ def extend_spectrum_roman(wavelength, flux, extend_to=ROMAN_TEMPLATE_MAX, wavele
     fit_wave = wavelength[fit_mask]
     fit_flux = flux[fit_mask]
 
-    # if fit_wave.size >= 3:
     slope, intercept = np.polyfit(np.log(fit_wave), np.log(fit_flux), 1)
     slope = float(np.clip(slope, -5.0, 3.0))
     new_wave = np.arange(wavelength[-1] + wavelength_step, extend_to + wavelength_step / 2, wavelength_step)
     new_flux = np.exp(intercept + slope * np.log(new_wave))
-    # else:
-    #     # Fallback for templates whose red tail contains too few positive
-    #     # samples: continue the final finite positive level as a constant.
-    #     positive = flux[np.isfinite(flux) & (flux > 0)]
-    #     baseline = float(np.median(positive[-min(10, positive.size):])) if positive.size else 0.0
-    #     new_wave = np.arange(
-    #         wavelength[-1] + wavelength_step,
-    #         extend_to + wavelength_step / 2,
-    #         wavelength_step
-    #     )
-    #     new_flux = np.full(new_wave.size, baseline, dtype=float)
     return np.concatenate((wavelength, new_wave)), np.concatenate((flux, new_flux))
 
 
@@ -420,6 +461,8 @@ def calculate_roman_evolution_tracks(spectra, filters, redshifts, is_lbg=False):
         flux = spectrum["flux"]
         track = {"redshift": []}
         for redshift in redshifts:
+            if name.upper().startswith(("ESO", "E2G")) and redshift > 4.0:
+                continue
             obs_wave, obs_flux = prepare_spectrum(wavelength,flux,redshift,is_lbg=is_lbg)
             magnitudes = calculate_roman_magnitudes(obs_wave, obs_flux,filters)
             colours = calculate_roman_colours(magnitudes)
@@ -474,6 +517,8 @@ def plot_tracks(ax, tracks, x_colour, y_colour, colour_map, linestyle="-"):
 
         if name.startswith("Larson_"):
             linestyle = ":"
+        if name.startswith("LRD_"):
+            linestyle = "-."
         else:
             linestyle = linestyle
         marker_indices = marker_indices_for_redshift(redshift)
@@ -502,6 +547,10 @@ def plot_roman_redshift_bin(bin_name, z_min, z_max, galaxy_tracks, lbg_tracks):
         colour_limit = 3
     elif z_min == 3 and z_max == 6:
         colour_limit = 5
+    elif z_min == 6 and z_max == 9:
+        colour_limit = 20
+    elif z_min == 9 and z_max == 12:
+        colour_limit = 35
     else:
         colour_limit = ROMAN_COLOUR_MAX
 
@@ -560,7 +609,7 @@ def plot_roman_redshift_bin(bin_name, z_min, z_max, galaxy_tracks, lbg_tracks):
 
         save_name = bin_name.replace("=", "").replace("-", "_")
         fig.savefig(OUTPUT_DIR / f"Roman_colour_colour_{save_name}_page_{page + 1}.png")
-        plt.show()
+        #plt.show()
         plt.close(fig)
 
 
@@ -584,6 +633,9 @@ def main():
     if USE_LARSON_TEMPLATES:
         larson_tracks = calculate_larson_roman_tracks(filters)
     galaxy_tracks.update(larson_tracks)
+    if USE_LRD_TEMPLATES:
+        lrd_tracks = calculate_lrd_roman_tracks(filters,galaxy_redshifts)
+    galaxy_tracks.update(lrd_tracks)
     plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
 
 
