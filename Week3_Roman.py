@@ -11,7 +11,7 @@ import pandas as pd
 
 GALAXY_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\templates")
 LBG_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LBG_templates\LBG_templates")
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Roman_Larson_LRD_plots")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\trial_Roman_Larson_plots")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 LARSON_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Larson_templates_processed")
 USE_LARSON_TEMPLATES = True
@@ -21,7 +21,7 @@ USE_LRD_TEMPLATES = True
 
 LRD_REDSHIFT_CSV = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\lrd_candidates_251112.csv")
 
-USE_LRD_TEMPLATES = True
+USE_LRD_TEMPLATES = False
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
@@ -632,10 +632,10 @@ def main():
     lbg_tracks = calculate_roman_evolution_tracks(lbg_spectra, filters, lbg_redshifts, is_lbg=True)
     if USE_LARSON_TEMPLATES:
         larson_tracks = calculate_larson_roman_tracks(filters)
-    galaxy_tracks.update(larson_tracks)
+        galaxy_tracks.update(larson_tracks)
     if USE_LRD_TEMPLATES:
         lrd_tracks = calculate_lrd_roman_tracks(filters,galaxy_redshifts)
-    galaxy_tracks.update(lrd_tracks)
+        galaxy_tracks.update(lrd_tracks)
     plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
 
 
