@@ -1,0 +1,256 @@
+CWW/Kinney galaxy spectra in the LePhare data archive
+General-purpose inventory of twelve spectral files
+
+Edition: 2026-11-16. Source: official lephare-photoz/lephare-data repository.
+
+1. Scope and source revision
+
+This inventory describes all twelve .sed files in the CWW_KINNEY directory
+of the official LePhare data repository: four CWW galaxy spectra, six
+Kinney starburst composites and two Kinney spiral spectra. Descriptions
+and literature references are provided without prescribing an application.
+
+Repository:
+https://github.com/lephare-photoz/lephare-data
+
+Collection on the current main branch:
+https://github.com/lephare-photoz/lephare-data/tree/main/sed/GAL/CWW_KINNEY
+
+Fixed source revision checked for this inventory:
+4d3cdbce85a4fac163aa690c69b710cd10f09fd0
+
+Collection at that revision:
+https://github.com/lephare-photoz/lephare-data/tree/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY
+
+README at that revision:
+https://github.com/lephare-photoz/lephare-data/blob/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/README
+
+The inventory, wavelength limits and SHA256 values below were checked
+by retrieving all twelve files directly from this fixed upstream revision.
+An immutable revision is supplied because the main branch can change.
+
+2. Spectrum inventory
+
+Ranges are tabulated rest-frame wavelengths, in Angstrom. They do not
+represent wholly observed wavelength coverage. Reference identifiers refer
+to Section 5; the GitHub archive is also the source to cite for the
+distributed, extended files.
+
+File                    What it represents                                 Range, Angstrom           References  
+----------------------  -------------------------------------------------  ------------------------  ------------
+CWW_E_ext.sed           Elliptical / E-S0 galaxy spectrum.                 10.0 to 97,400.0          R1
+
+CWW_Sbc_ext.sed         Sbc spiral-galaxy spectrum.                        10.0 to 97,400.0          R1
+
+CWW_Scd_ext.sed         Scd spiral-galaxy spectrum.                        10.0 to 97,400.0          R1
+
+CWW_Im_ext.sed          Magellanic irregular-galaxy spectrum.              10.0 to 97,400.0          R1
+
+KIN_SB1_ext.sed         Starburst composite; E(B-V) approximately          898.7 to 24,973.4         R2, R3
+                        0.00-0.10.
+
+KIN_SB2_ext.sed         Starburst composite; E(B-V) approximately          898.7 to 24,973.4         R2, R3
+                        0.11-0.21.
+
+KIN_SB3_ext.sed         Starburst composite; E(B-V) approximately          898.7 to 24,973.4         R2, R3
+                        0.25-0.35.
+
+KIN_SB4_ext.sed         Starburst composite; E(B-V) approximately          898.7 to 24,973.4         R2, R3
+                        0.39-0.50.
+
+KIN_SB5_ext.sed         Starburst composite; E(B-V) approximately          898.7 to 24,973.4         R2, R3
+                        0.51-0.60.
+
+KIN_SB6_ext.sed         Starburst composite; E(B-V) approximately          898.7 to 24,973.4         R2, R3
+                        0.61-0.70.
+
+KIN_Sa_ext.sed          Sa spiral-galaxy spectrum.                         150.0 to 34,900.0         R2
+
+KIN_Sb_ext.sed          Sb spiral-galaxy spectrum.                         150.0 to 34,900.0         R2
+
+3. Scientific origin and general use
+
+The archive README attributes E, Sbc, Scd and Im to Coleman, Wu and
+Weedman (1980; R1), and states that their ultraviolet and infrared
+extensions were made using GISSEL models. It does not identify a specific
+GISSEL release or provide a complete recipe for each extension.
+
+The Kinney morphological spectra are associated with Kinney et al. (1996;
+R2). The starburst composites and their internal-reddening sequence are
+documented by Calzetti, Kinney and Storchi-Bergmann (1994; R3) and the
+STScI Kinney/Calzetti atlas notes. E(B-V) is colour excess in magnitudes;
+the ranges identify empirical starburst-composite categories. They are not
+six copies of one spectrum with an attenuation law applied. No unique
+E(B-V) interval is assigned here to the CWW, Sa or Sb spectra.
+
+STScI describes ultraviolet IUE spectra combined with optical spectra
+measured through matched apertures. Its original atlas and the LePhare
+directory have different membership and wavelength extents. The LePhare
+.sed files should be identified as the LePhare-distributed versions, rather
+than assumed identical to STScI FITS files.
+
+LePhare documentation describes galaxy SED collections for template-based
+analysis. Its tools can integrate SEDs through filters to predict photometry
+and k-corrections over redshift, and fit model predictions to measured
+photometry to estimate redshifts. Library generation permits additional
+attenuation and other options. The original Kinney paper also discusses
+applications to k-corrections. These uses do not prescribe a galaxy
+population, redshift interval or weighting among the twelve spectra.
+
+The files are ASCII wavelength/flux-density tables. LePhare's convention
+is wavelength in Angstrom and flux density per unit wavelength, F_lambda.
+SED normalization is fitted in template fitting; absolute luminosity or
+stellar mass should not be inferred from an empirical template amplitude
+without the necessary calibration. Broad tabulated wavelength extent alone
+does not establish physical accuracy in extrapolated spectral regions.
+
+4. Downloading the spectra
+
+Each filename below has a direct download URL fixed to the source revision
+in Section 1. The directory and README links above provide archive context.
+
+CWW_E_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/CWW_E_ext.sed
+
+CWW_Sbc_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/CWW_Sbc_ext.sed
+
+CWW_Scd_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/CWW_Scd_ext.sed
+
+CWW_Im_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/CWW_Im_ext.sed
+
+KIN_SB1_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_SB1_ext.sed
+
+KIN_SB2_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_SB2_ext.sed
+
+KIN_SB3_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_SB3_ext.sed
+
+KIN_SB4_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_SB4_ext.sed
+
+KIN_SB5_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_SB5_ext.sed
+
+KIN_SB6_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_SB6_ext.sed
+
+KIN_Sa_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_Sa_ext.sed
+
+KIN_Sb_ext.sed
+https://raw.githubusercontent.com/lephare-photoz/lephare-data/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY/KIN_Sb_ext.sed
+
+5. Citation information
+
+For scientific use, cite the relevant source-spectrum papers (R1-R3) and
+identify the LePhare data repository, directory and exact revision. R4 is
+the paper named in the archive README. For use of LePhare software, its
+documentation also cites R4 and R5 for the software/method. These method
+papers do not replace the original spectrum citations.
+
+Suggested archive reference:
+lephare-photoz. lephare-data: CWW_KINNEY galaxy spectral energy distributions
+[data files]. GitHub repository, revision
+4d3cdbce85a4fac163aa690c69b710cd10f09fd0, accessed 2026-11-16.
+https://github.com/lephare-photoz/lephare-data/tree/4d3cdbce85a4fac163aa690c69b710cd10f09fd0/sed/GAL/CWW_KINNEY
+
+R1. Coleman, G. D., Wu, C.-C., and Weedman, D. W. (1980).
+    Colors and magnitudes predicted for high redshift galaxies.
+    The Astrophysical Journal Supplement Series, 43, 393.
+    DOI: 10.1086/190674
+    https://doi.org/10.1086/190674
+    ADS bibcode: 1980ApJS...43..393C
+
+R2. Kinney, A. L., Calzetti, D., Bohlin, R. C., McQuade, K.,
+    Storchi-Bergmann, T., and Schmitt, H. R. (1996).
+    Template Ultraviolet to Near-Infrared Spectra of Star-forming Galaxies
+    and Their Application to K-Corrections.
+    The Astrophysical Journal, 467, 38.
+    DOI: 10.1086/177583
+    https://doi.org/10.1086/177583
+    ADS bibcode: 1996ApJ...467...38K
+
+R3. Calzetti, D., Kinney, A. L., and Storchi-Bergmann, T. (1994).
+    Dust extinction of the stellar continua in starburst galaxies:
+    The ultraviolet and optical extinction law.
+    The Astrophysical Journal, 429, 582.
+    DOI: 10.1086/174346
+    https://doi.org/10.1086/174346
+    ADS bibcode: 1994ApJ...429..582C
+
+R4. Arnouts, S., Cristiani, S., Moscardini, L., Matarrese, S., Lucchin, F.,
+    Fontana, A., and Giallongo, E. (1999).
+    Measuring and modelling the redshift evolution of clustering:
+    the Hubble Deep Field North.
+    Monthly Notices of the Royal Astronomical Society, 310, 540-556.
+    DOI: 10.1046/j.1365-8711.1999.02978.x
+    https://doi.org/10.1046/j.1365-8711.1999.02978.x
+    ADS bibcode: 1999MNRAS.310..540A
+
+R5. Ilbert, O., Arnouts, S., McCracken, H. J., et al. (2006).
+    Accurate photometric redshifts for the CFHT legacy survey calibrated
+    using the VIMOS VLT deep survey.
+    Astronomy and Astrophysics, 457, 841-856.
+    DOI: 10.1051/0004-6361:20065138
+    https://doi.org/10.1051/0004-6361:20065138
+    ADS bibcode: 2006A&A...457..841I
+
+LePhare documentation, SED libraries and processing workflow:
+https://lephare.readthedocs.io/en/stable/detailed.html
+
+LePhare software overview and method references:
+https://lephare.readthedocs.io/en/stable/
+
+STScI Kinney starburst-composite construction and reddening bins:
+https://www.stsci.edu/hst/instrumentation/reference-data-for-calibration-and-tools/astronomical-catalogs/kinney-models
+
+STScI Kinney-Calzetti atlas description and original-spectrum references:
+https://www.stsci.edu/hst/instrumentation/reference-data-for-calibration-and-tools/astronomical-catalogs/the-kinney-calzetti-spetral-atlas
+
+6. Upstream file fingerprints
+
+SHA256 values calculated from the directly retrieved GitHub files at the
+revision in Section 1. These identify file contents independently of the
+reader's download destination or filename convention.
+
+CWW_E_ext.sed
+c30f32bcf4bab4f2044e27f719cae365062188b41805f5893d81491385cd143e
+
+CWW_Sbc_ext.sed
+74991c0cb3173eb16841ae29ff4e246fbfe89be95282f4df72a7b9d12ea84f5f
+
+CWW_Scd_ext.sed
+ba8eb7ae34346dac20d6215b1c753654b7413bd5c5b3a72268fa14de43b5d21b
+
+CWW_Im_ext.sed
+ca136f0996d3e6d288348c3f378a2fb705b98bec5b3f91dbfb39f35e4bf21a74
+
+KIN_SB1_ext.sed
+43dcdce881cdb7c2d246218f5c854c326816cf473a262f6433a2f722210315ef
+
+KIN_SB2_ext.sed
+e14a7037125585497570afadf491093f29ca16e5a7c9066ccb9282ff8eda61f1
+
+KIN_SB3_ext.sed
+7238914764e1440413ad29d4b91a5aa88a7cff97e674565e4e20b2f972e47c5b
+
+KIN_SB4_ext.sed
+711df82b3acbd62f460b9998eddc80b894ec0571d0d820da4be28409a69593c4
+
+KIN_SB5_ext.sed
+909b3044805f68581508f72e4a24b879f4dd5f1e46713049637417acb5ca16d2
+
+KIN_SB6_ext.sed
+9d14a6ab63df9c8df7a3486e3c2fc0890cff077bb45569a5352e9a95a2f84951
+
+KIN_Sa_ext.sed
+64325d98af0e42a9ddd7ae3e2b83d064b372f7e45c79a1698beda14af48b5b0d
+
+KIN_Sb_ext.sed
+174f3164a16c1dc3b24a9f771c3c3d03d263b2dd470460af4a1f381204ba3fb1
+
