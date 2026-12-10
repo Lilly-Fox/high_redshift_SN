@@ -11,17 +11,18 @@ import pandas as pd
 
 GALAXY_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\templates")
 LBG_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LBG_templates\LBG_templates")
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\trial_Roman_Larson_plots")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Roman_UCD_plots")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 LARSON_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\Larson_templates_processed")
-USE_LARSON_TEMPLATES = True
+USE_LARSON_TEMPLATES = False
 
 LRD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\DJA_LRDs")
-USE_LRD_TEMPLATES = True
-
 LRD_REDSHIFT_CSV = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\lrd_candidates_251112.csv")
-
 USE_LRD_TEMPLATES = False
+
+UCD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\UCD_standards")
+USE_UCD_STANDARDS = True
+
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
@@ -30,7 +31,6 @@ LYMAN_LIMIT = 912.0
 LYMAN_ALPHA = 1215.67
 
 LBG_REFERENCE_REDSHIFT = 2.96
-
 C = 2.99792458E18  # Speed of light in Angstrom/s (https://www.convertunits.com/from/speed+of+light+%5bvacuum%5d/to/angstrom/second)
 
 MIN_FILTER_COVERAGE = 0.99
@@ -167,6 +167,39 @@ def calculate_lrd_roman_tracks(filters, redshifts):
     lrd_spectra = load_lrd_templates(LRD_TEMPLATE_DIR, LRD_REDSHIFT_CSV)
     lrd_tracks = calculate_roman_evolution_tracks(lrd_spectra,filters,redshifts,is_lbg=False)
     return lrd_tracks
+
+def load_ucd_standards(directory):
+    directory = Path(directory)
+    spectra = {}
+    csv_files = sorted(directory.glob("*.csv"))
+    for filename in csv_files:
+        data = pd.read_csv(filename)
+        wavelength = np.asarray(data.iloc[:, 0], dtype=float)
+        flux = np.asarray(data.iloc[:, 1], dtype=float)
+        wavelength = wavelength * 1.0e4
+        valid = (np.isfinite(wavelength) & np.isfinite(flux) & (wavelength > 0))
+        wavelength = wavelength[valid]
+        flux = flux[valid]
+        template_name = f"UCD_{filename.stem}"
+        spectra[template_name] = {"wavelength": wavelength, "flux": flux}
+    return spectra
+
+
+def calculate_ucd_roman_tracks(filters):
+    ucd_spectra = load_ucd_standards(UCD_TEMPLATE_DIR)
+    ucd_tracks = {}
+    for name, spectrum in ucd_spectra.items():
+        wavelength = spectrum["wavelength"]
+        flux = spectrum["flux"]
+        magnitudes = calculate_roman_magnitudes(wavelength,flux,filters)
+        colours = calculate_roman_colours(magnitudes)
+        track = {"redshift": np.array([0.0])}
+        for colour_name, colour_value in colours.items():
+            track[colour_name] = np.array([colour_value])
+
+        ucd_tracks[name] = track
+
+    return ucd_tracks
 
 
 
@@ -481,11 +514,46 @@ def calculate_roman_evolution_tracks(spectra, filters, redshifts, is_lbg=False):
 
 
 
+# def make_template_colours(galaxy_tracks, lbg_tracks):
+#     galaxy_palette = ["darkred", "red", "blue", "green", "darkgreen", "darkblue", "darkorange", "purple", "brown", "teal"]
+#     lbg_palette = ["magenta", "cyan", "gold", "deepskyblue", "black"]
+#     galaxy_colours = {name: galaxy_palette[i % len(galaxy_palette)] for i, name in enumerate(galaxy_tracks)}
+#     lbg_colours = {name: lbg_palette[i % len(lbg_palette)] for i, name in enumerate(lbg_tracks)}
+#     return galaxy_colours, lbg_colours
+
+
 def make_template_colours(galaxy_tracks, lbg_tracks):
-    galaxy_palette = ["darkred", "red", "blue", "green", "darkgreen", "darkblue", "darkorange", "purple", "brown", "teal"]
-    lbg_palette = ["magenta", "cyan", "gold", "deepskyblue", "black"]
-    galaxy_colours = {name: galaxy_palette[i % len(galaxy_palette)] for i, name in enumerate(galaxy_tracks)}
-    lbg_colours = {name: lbg_palette[i % len(lbg_palette)] for i, name in enumerate(lbg_tracks)}
+    """
+    Generate a unique colour for every template being plotted.
+    The number of colours automatically adjusts to the number
+    of galaxy and LBG templates.
+    """
+
+    # Combine all template names so colours are unique across
+    # both galaxy and LBG populations.
+    all_names = sorted(set(galaxy_tracks) | set(lbg_tracks))
+
+    n_templates = len(all_names)
+
+    # Generate n_templates evenly spaced colours.
+    colour_map = plt.get_cmap("hsv", n_templates)
+
+    all_colours = {
+        name: colour_map(i)
+        for i, name in enumerate(all_names)
+    }
+
+    # Separate the colours back into galaxy and LBG dictionaries.
+    galaxy_colours = {
+        name: all_colours[name]
+        for name in galaxy_tracks
+    }
+
+    lbg_colours = {
+        name: all_colours[name]
+        for name in lbg_tracks
+    }
+
     return galaxy_colours, lbg_colours
 
 
@@ -516,23 +584,30 @@ def plot_tracks(ax, tracks, x_colour, y_colour, colour_map, linestyle="-"):
         y = plot_values_for_display(track[y_key])
 
         if name.startswith("Larson_"):
-            linestyle = ":"
+            linestyle = "--"
         if name.startswith("LRD_"):
-            linestyle = "-."
+            linestyle = "None"
+        elif name.startswith("UCD_"):
+            linestyle = ":"
         else:
             linestyle = linestyle
         marker_indices = marker_indices_for_redshift(redshift)
         ax.plot(x, y,color=colour_map[name],label=name.replace("_", " "),linestyle=linestyle,marker="o",
         markevery=marker_indices,markersize=3)
 
+
 def _subset_roman_tracks(tracks, z_min, z_max, lbg=False):
     subset = {}
     for name, track in tracks.items():
         redshift = track["redshift"]
+        if name.startswith("UCD_"):
+            subset[name] = track.copy()
+            continue
         if lbg:
             mask = ((redshift >= max(z_min, ROMAN_LBG_Z_MIN)) & (redshift <= z_max))
         else:
-            mask = (redshift >= z_min) & (redshift <= z_max)
+            mask = ((redshift >= z_min) & (redshift <= z_max))
+
         subset[name] = {key: values[mask] for key, values in track.items()}
     return subset
 
@@ -609,9 +684,7 @@ def plot_roman_redshift_bin(bin_name, z_min, z_max, galaxy_tracks, lbg_tracks):
 
         save_name = bin_name.replace("=", "").replace("-", "_")
         fig.savefig(OUTPUT_DIR / f"Roman_colour_colour_{save_name}_page_{page + 1}.png")
-        #plt.show()
         plt.close(fig)
-
 
 
 
@@ -636,6 +709,10 @@ def main():
     if USE_LRD_TEMPLATES:
         lrd_tracks = calculate_lrd_roman_tracks(filters,galaxy_redshifts)
         galaxy_tracks.update(lrd_tracks)
+    if USE_UCD_STANDARDS:
+        ucd_tracks = calculate_ucd_roman_tracks(filters)
+        galaxy_tracks.update(ucd_tracks)
+    
     plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
 
 
