@@ -27,7 +27,7 @@ USE_LRD_TEMPLATES = True
 UCD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\UCD_standards")
 USE_UCD_STANDARDS = True
 
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week4_unique_plotting")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week4_updated_plotting")
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
@@ -78,16 +78,14 @@ ROMAN_TEMPLATE_MAX = 30000.0
 ROMAN_TEMPLATE_STEP = 5.0
 ROMAN_EXTRAPOLATION_FIT_WIDTH = 2500.0
 ROMAN_COLOUR_MIN = -1.0
-ROMAN_COLOUR_MAX = 50
-ROMAN_COLOUR_DISPLAY_MAX = 12.0
+ROMAN_COLOUR_MAX = 10
 
 
 REDSHIFT_COLOUR_BINS = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0]
 REDSHIFT_COLOUR_LABELS = ["0-3", "3-6", "6-9", "9-12", "12-15"]
 REDSHIFT_CMAP = "turbo"
 
-# The zoomed plots use the end 25% of the finite colour values.
-ZOOM_PERCENTILES = (0, 25.0)
+ZOOM_PERCENTILES = (10.0, 90.0)
 PLOTS_PER_PAGE = 12
 PLOT_NCOLS = 3
 PLOT_NROWS = 4
