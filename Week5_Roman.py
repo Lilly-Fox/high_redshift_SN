@@ -22,12 +22,12 @@ USE_LARSON_TEMPLATES = True
 
 LRD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\DJA_LRDs")
 LRD_REDSHIFT_CSV = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\LRD_templates\Anna_LRDs\lrd_candidates_251112.csv")
-USE_LRD_TEMPLATES = True
+USE_LRD_TEMPLATES = False
 
 UCD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\UCD_standards")
-USE_UCD_STANDARDS = True
+USE_UCD_STANDARDS = False
 
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week5_initial_graphs")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week5_isolated_graphs1111")
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
@@ -414,10 +414,6 @@ def extend_roman_templates(galaxy_spectra, lbg_spectra):
     for name, spectrum in lbg_spectra.items():
         spectrum["real_wavelength_min"] = float(np.nanmin(spectrum["wavelength"]))
         spectrum["real_wavelength_max"] = float(np.nanmax(spectrum["wavelength"]))
-    # for name, spectrum in lbg_spectra.items():
-    #     wave, flux = extend_lbg_blueward(spectrum["wavelength"], spectrum["flux"])
-    #     spectrum["wavelength"] = wave
-    #     spectrum["flux"] = flux
 
     return galaxy_spectra, lbg_spectra
 
@@ -565,8 +561,7 @@ def calculate_roman_evolution_tracks(spectra, filters, redshifts, is_lbg=False):
             observed_real_min = real_min * (1.0 + redshift)
             observed_real_max = real_max * (1.0 + redshift)
 
-            # A colour-colour point is considered real only if all three filters
-            # used by that panel are adequately covered by the original spectrum.
+            # A colour-colour point is real if three filters covered by the original spectrum.
             track["real_data"].append(
                 np.asarray([
                     filter_is_covered(filters[filter_name], observed_real_min, observed_real_max)
@@ -722,12 +717,9 @@ def add_redshift_track(ax, track, name, x_colour, y_colour, cmap, norm):
             zorder=3,
         )
 
-    # A one-point UCD track has no line segment, so its point is still shown.
     if len(redshift) == 1:
-        ax.scatter(
-            x[valid], y[valid], c=redshift[valid], cmap=cmap, norm=norm,
-            s=22, edgecolors="black", linewidths=0.35, zorder=4
-        )
+        ax.scatter(x[valid], y[valid], c=redshift[valid], cmap=cmap, norm=norm,
+            s=22, edgecolors="black", linewidths=0.35, zorder=4)
 
 
 def plot_family_colour_colour(family_name, tracks):
@@ -765,19 +757,6 @@ def plot_family_colour_colour(family_name, tracks):
 
                 for name, track in tracks.items():
                     add_redshift_track(ax, track, name, x_colour, y_colour, cmap, norm)
-
-                # x_limits, y_limits = calculate_panel_limits(
-                #     tracks, x_colour, y_colour, zoom=zoom
-                # )
-                # ax.set_xlim(*x_limits)
-                # ax.set_ylim(*y_limits)
-                # ax.set_xlabel(x_colour.upper())
-                # ax.set_ylabel(y_colour.upper())
-                # ax.set_title(panel_title)
-                # ax.tick_params(axis="both", labelsize=8)
-                # ax.grid()
-
-                # Keep identical fixed colour limits on every panel.
                 colour_limit = 5.0 if zoom else 10.0
                 ax.set_xlim(0.0, colour_limit)
                 ax.set_ylim(0.0, colour_limit)
@@ -889,7 +868,10 @@ def main():
         ucd_tracks = calculate_ucd_roman_tracks(filters)
         galaxy_tracks.update(ucd_tracks)
     
-    plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
+    #plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
+    from trial1111 import make_region_products
+    make_region_products(galaxy_tracks, lbg_tracks, ROMAN_SELECTION_PANELS,
+                         ROMAN_FILTER_NAMES, OUTPUT_DIR)
 
 
 
