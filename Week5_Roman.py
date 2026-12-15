@@ -27,7 +27,7 @@ USE_LRD_TEMPLATES = False
 UCD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\UCD_standards")
 USE_UCD_STANDARDS = False
 
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week5_isolated_graphs1111")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week5_Roman_isolated_plots")
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
