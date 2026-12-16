@@ -9,9 +9,9 @@ from astropy.io import fits
 import pandas as pd
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
-from matplotlib.cm import ScalarMappable
 from matplotlib.lines import Line2D
-
+from Week5_Roman_regions import make_region_products, BIN_COLOURS, NUMBER_OF_BINS, find_bin
+from matplotlib.patches import Patch
 
 
 GALAXY_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\templates")
@@ -27,7 +27,7 @@ USE_LRD_TEMPLATES = False
 UCD_TEMPLATE_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\UCD_standards")
 USE_UCD_STANDARDS = False
 
-OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week5_Roman_isolated_plots")
+OUTPUT_DIR = Path(r"C:\Users\lmf53\OneDrive - University of Canterbury\CAS\week5_Roman_practise")
 
 NORM_MIN = 1300.0
 NORM_MAX = 1500.0
@@ -41,7 +41,7 @@ C = 2.99792458E18  # Speed of light in Angstrom/s (https://www.convertunits.com/
 MIN_FILTER_COVERAGE = 0.99
 EXTEND_TO = 10000.0
 WAVELENGTH_STEP = 1.0
-Z_MARKER_INTERVAL = 0.5
+Z_MARKER_INTERVAL = 1.0
 
 
 ROMAN_FILTERS = [
@@ -78,7 +78,7 @@ ROMAN_TEMPLATE_MAX = 30000.0
 ROMAN_TEMPLATE_STEP = 5.0
 ROMAN_EXTRAPOLATION_FIT_WIDTH = 2500.0
 ROMAN_COLOUR_MIN = -1.0
-ROMAN_COLOUR_MAX = 10
+ROMAN_COLOUR_MAX = 5.0
 
 
 REDSHIFT_COLOUR_BINS = [0.0, 3.0, 6.0, 9.0, 12.0, 15.0]
@@ -687,7 +687,7 @@ def add_redshift_track(ax, track, name, x_colour, y_colour, cmap, norm):
 
         segments.append(points[i:i + 2])
         midpoint_z = 0.5 * (redshift[i] + redshift[i + 1])
-        segment_colours.append(cmap(norm(midpoint_z)))
+        segment_colours.append(BIN_COLOURS[find_bin(midpoint_z)])
         segment_styles.append(
             "solid" if (real_mask[i] and real_mask[i + 1]) else "dashed"
         )
@@ -706,20 +706,12 @@ def add_redshift_track(ax, track, name, x_colour, y_colour, cmap, norm):
     marker_indices = marker_indices_for_redshift(redshift)
     marker_indices = marker_indices[valid[marker_indices]]
     if marker_indices.size:
-        ax.scatter(
-            x[marker_indices],
-            y[marker_indices],
-            c=redshift[marker_indices],
-            cmap=cmap,
-            norm=norm,
-            s=9,
-            edgecolors="none",
-            zorder=3,
-        )
+        ax.scatter(x[marker_indices], y[marker_indices], s=9, color="black",
+           edgecolors="white", linewidths=0.4, zorder=3)
 
     if len(redshift) == 1:
-        ax.scatter(x[valid], y[valid], c=redshift[valid], cmap=cmap, norm=norm,
-            s=22, edgecolors="black", linewidths=0.35, zorder=4)
+
+        ax.scatter(x[valid], y[valid], marker="*", s=30, color="grey", edgecolors="black", linewidths=0.35, zorder=4)
 
 
 def plot_family_colour_colour(family_name, tracks):
@@ -757,9 +749,9 @@ def plot_family_colour_colour(family_name, tracks):
 
                 for name, track in tracks.items():
                     add_redshift_track(ax, track, name, x_colour, y_colour, cmap, norm)
-                colour_limit = 5.0 if zoom else 10.0
-                ax.set_xlim(0.0, colour_limit)
-                ax.set_ylim(0.0, colour_limit)
+                colour_limit = 2.5 if zoom else 5.0
+                ax.set_xlim(-1.0, colour_limit)
+                ax.set_ylim(-1.0, colour_limit)
                 ax.set_xlabel(x_colour.upper())
                 ax.set_ylabel(y_colour.upper())
                 ax.set_title(panel_title)
@@ -769,14 +761,6 @@ def plot_family_colour_colour(family_name, tracks):
             for ax in axes[len(page_panels):]:
                 ax.set_visible(False)
 
-            scalar_map = ScalarMappable(norm=norm, cmap=cmap)
-            scalar_map.set_array([])
-            colour_bar = fig.colorbar(
-                scalar_map, ax=list(axes[:len(page_panels)]),
-                fraction=0.025, pad=0.025)
-            colour_bar.set_label("Redshift")
-            colour_bar.set_ticks([1.5, 4.5, 7.5, 10.5, 13.5])
-            colour_bar.set_ticklabels(REDSHIFT_COLOUR_LABELS)
 
             style_handles = [
                 Line2D([0], [0], color="black", lw=1.6, linestyle="-",
@@ -788,10 +772,12 @@ def plot_family_colour_colour(family_name, tracks):
                 handles=style_handles,
                 loc="upper center",
                 bbox_to_anchor=(0.5, 0.995),
-                ncol=2,
+                ncol=6,
                 frameon=True,
                 fontsize=9,
             )
+            for b in range(NUMBER_OF_BINS):
+                style_handles.append(Patch(color=BIN_COLOURS[b], label=f"z={b}-{b+1}"))
 
             zoom_text = (
                 f"Zoomed ({ZOOM_PERCENTILES[0]:g}-{ZOOM_PERCENTILES[1]:g}th percentile)"
@@ -868,12 +854,8 @@ def main():
         ucd_tracks = calculate_ucd_roman_tracks(filters)
         galaxy_tracks.update(ucd_tracks)
     
-    #plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
-    from trial1111 import make_region_products
-    make_region_products(galaxy_tracks, lbg_tracks, ROMAN_SELECTION_PANELS,
-                         ROMAN_FILTER_NAMES, OUTPUT_DIR)
-
-
+    plot_roman_redshift_sequence(galaxy_tracks, lbg_tracks)
+    make_region_products(galaxy_tracks, lbg_tracks, ROMAN_SELECTION_PANELS, ROMAN_FILTER_NAMES, OUTPUT_DIR)
 
 
 main()
